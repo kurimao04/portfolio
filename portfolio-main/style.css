@@ -1,0 +1,848 @@
+@import url("https://fonts.cdnfonts.com/css/pp-neue-montreal");
+
+@font-face {
+  font-family: "PPSupplyMono";
+  src: url("https://assets.codepen.io/7558/PPSupplyMono-Regular.ttf")
+    format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-mono: "PPSupplyMono", monospace;
+  --font-sans: "PP Neue Montreal", sans-serif;
+  --color-bg: #000;
+  --color-text: #fff;
+  --color-text-muted: rgba(255, 255, 255, 0.8);
+  --color-text-light: rgba(255, 255, 255, 0.6);
+  --color-accent: #fff;
+  --lightning-color: #00ffff; /* neon cyan default for lightning effects */
+  --lightning-rgb: 0,255,255; /* rgb channels for translucent shadows */
+  --font-size-mono: clamp(10px, 1.2vw, 12px);
+  --spacing-sm: 1rem;
+  --spacing-md: 2rem;
+  --header-offset: 80px; /* space to clear fixed header */
+  /* side-gallery variables removed (carousel deleted) */
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  overflow: auto; /* allow page scrolling */
+  color: var(--color-text);
+  cursor: default;
+}
+
+/* === Layout notes ===
+   - Change spacing between About and Projects by editing `.content { gap: ... }`
+   - To move the projects column horizontally, edit `.projects-grid { right: ... }` or change `width`.
+   - To change the vertical offset of About, adjust `.about-section { margin-top: ... }`.
+*/
+
+.slider-wrapper {
+  position: relative;
+  width: 100vw;
+  min-height: 100vh; /* allow content to grow and enable scrolling */
+  height: auto;
+  overflow: visible;
+}
+
+.webgl-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* allow clicks through to UI */
+}
+
+/* Current slide number at middle left - UPDATED: 12px uppercase */
+.slide-number {
+  position: absolute;
+  top: 50%;
+  left: var(--spacing-md);
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text);
+  z-index: 3;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Total slides at middle right - UPDATED: 12px uppercase */
+.slide-total {
+  position: absolute;
+  top: 50%;
+  right: var(--spacing-md);
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text);
+  z-index: 3;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.slides-navigation {
+  position: absolute;
+  bottom: var(--spacing-md);
+  left: var(--spacing-md);
+  right: var(--spacing-md);
+  display: flex;
+  gap: 0;
+  z-index: 3;
+  pointer-events: all;
+}
+
+.slide-nav-item {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  flex: 1;
+  border: none;
+  background: none;
+}
+
+.slide-progress-line {
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.2);
+  margin-bottom: 8px;
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.slide-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--color-accent);
+  transition: width 0.1s ease, opacity 0.3s ease;
+  border-radius: 1px;
+}
+
+.slide-nav-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.slide-nav-item.active .slide-nav-title {
+  color: var(--color-text);
+}
+
+.help-text {
+  position: absolute;
+  top: var(--spacing-md);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  z-index: 3;
+  text-align: center;
+}
+
+/* Center the header's divider text at the top-center of the page */
+.portfolio-header .divider {
+  position: fixed;
+  top: var(--spacing-md);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1001;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  text-align: center;
+}
+
+/* Tweakpane Styling */
+.tp-dfwv {
+  position: fixed !important;
+  top: 20px !important;
+  right: 20px !important;
+  z-index: 1000 !important;
+  max-width: 320px !important;
+  background: rgba(0, 0, 0, 0.9) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+          backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+}
+
+.tp-dfwv .tp-btnv_b {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-family: var(--font-mono) !important;
+  border-radius: 4px !important;
+}
+
+.tp-dfwv .tp-btnv_b:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+
+@media (max-width: 600px) {
+  .slides-navigation {
+    bottom: var(--spacing-sm);
+    left: var(--spacing-sm);
+    right: var(--spacing-sm);
+  }
+
+  .slide-nav-item {
+    padding: 0.75rem;
+  }
+
+  .help-text {
+    top: var(--spacing-sm);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .portfolio-header .divider {
+    top: var(--spacing-sm);
+  }
+
+  .slide-number {
+    left: var(--spacing-sm);
+  }
+
+  .slide-total {
+    right: var(--spacing-sm);
+  }
+
+  .tp-dfwv {
+    top: 10px !important;
+    right: 10px !important;
+    max-width: 280px !important;
+  }
+}
+
+/* Preloader styles */
+.slider-wrapper {
+  opacity: 0;
+  transition: opacity 1.5s ease-in;
+  pointer-events: none;
+}
+
+.slider-wrapper.loaded {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Portfolio additions */
+.portfolio-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 48px;
+  z-index: 1000;
+  color: var(--color-text);
+  background: transparent;
+}
+.portfolio-header /* header contains name/role/nav — edit in index.html */
+.portfolio-header .name {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 700;
+}
+.portfolio-header .role {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin-top: 4px;
+  color: var(--color-text-light);
+}
+.portfolio-nav {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+}
+.portfolio-nav a {
+  color: var(--color-text-light);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+/* compact contact shown in header on wide screens */
+.header-contact {
+  margin-left: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-light);
+}
+.header-contact a { color: var(--color-accent); text-decoration: none; }
+/* `.content` top area: About + Certificates side-by-side, Projects below */
+.content {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 420px; /* main column + sidebar for certificates */
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas: "about certificates" "projects certificates" "projects certificates" "contact footer";
+  gap: 28px; /* vertical rhythm between sections */
+  padding: calc(var(--header-offset) + 8px) 48px 48px 48px; /* ensure content sits below fixed header */
+  z-index: 3;
+}
+
+/* Prevent fixed header from overlapping anchored section targets
+   Applies a top margin to native anchor scrolls so the section sits below
+   the fixed header. Adjust `--header-offset` above if header height changes. */
+#about, #projects, #contact {
+  scroll-margin-top: var(--header-offset);
+}
+.about-section {
+  grid-area: about;
+  max-width: 56ch;
+  position: relative;
+  z-index: 6;
+  background: transparent;
+  padding: 6px 8px;
+  margin: 0;
+}
+.about-section h1 { font-size: 36px; margin-bottom: 8px; }
+.about-section p { color: var(--color-text-light); line-height: 1.4; }
+/* Profile image inside About */
+.about-inner { display:flex; gap:20px; align-items:center; }
+.about-inner #profile-pic { width:136px; height:136px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,0.06); box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+.about-text h1 { margin:0 0 6px 0; }
+.about-text p { margin:0 }
+
+@media (max-width:900px) {
+  .about-inner { display:block }
+  .about-inner #profile-pic { width:112px; height:112px; margin-bottom:10px; }
+}
+
+/* Skills badges under About */
+.skills { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+.skill { background: rgba(255,255,255,0.06); color: var(--color-text); padding:6px 10px; border-radius:999px; font-family: var(--font-mono); font-size:12px; letter-spacing:0.6px }
+
+/* Skills title */
+.skills-title { font-family: var(--font-mono); font-size:12px; color: var(--color-text-light); margin: 12px 0 6px 0; text-transform: uppercase; letter-spacing: 1px }
+.projects-grid {
+  grid-area: projects;
+  position: relative;
+  display: flex; /* horizontal flow with wrapping so cards arrange side-by-side */
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16px;
+  z-index: 4;
+  width: 100%;
+  max-width: 1200px; /* limit width so cards wrap nicely */
+  padding: 8px 0;
+  margin: 0 auto; /* center the projects block horizontally */
+  justify-self: center;
+  justify-content: center; /* center cards horizontally inside the block */
+  align-items: center; /* center cards vertically within the block */
+  min-height: auto; /* let projects size naturally */
+}
+/* carousel removed */
+/* carousel styles removed */
+/* To pin projects to viewport instead of flow, set `position: fixed; top: 120px; right: 48px;` here.
+   Keep mobile rules in the @media block to reset to flow. */
+.project-card {
+  background: rgba(255,255,255,0.12); /* slightly darker white-translucent card */
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  flex: 0 0 calc(33.333% - 10px); /* three cards per row on wide screens */
+  box-sizing: border-box;
+  min-height: 160px;
+}
+.project-card img { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; display:block }
+.project-card h3 { color: rgba(0,0,0,0.96); font-size: 16px; margin: 0 0 8px 0; }
+.project-card p { color: rgba(0,0,0,0.78); margin: 0 0 10px 0; }
+
+/* Hover / focus interactions */
+.about-section .about-inner {
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+.about-section:hover .about-inner,
+.about-section:focus-within .about-inner {
+  transform: translateY(-6px);
+}
+
+.project-card {
+  transition: transform 220ms cubic-bezier(.2,.9,.3,1), box-shadow 220ms ease, border-color 220ms ease;
+}
+.project-card:hover,
+.project-card:focus {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 18px 36px rgba(0,0,0,0.45), 0 0 18px rgba(var(--lightning-rgb),0.03); /* subtle cyan rim */
+  border-color: rgba(255,255,255,0.12);
+  animation: flicker 1s infinite; /* subtle lightning flicker */
+}
+.lightning-box {
+  position: relative;
+  display: inline-block;
+  background: #222;
+  border: 2px solid transparent;
+  box-shadow: 0 0 10px var(--lightning-color);
+}
+
+@keyframes flicker {
+  0% { box-shadow: 0 0 5px var(--lightning-color), 0 0 10px var(--lightning-color); }
+  25% { box-shadow: 0 0 8px var(--lightning-color), 0 0 12px var(--lightning-color); }
+  50% { box-shadow: 0 0 5px var(--lightning-color), 0 0 10px var(--lightning-color); }
+  75% { box-shadow: 0 0 6px var(--lightning-color), 0 0 11px var(--lightning-color); }
+  100% { box-shadow: 0 0 5px var(--lightning-color), 0 0 10px var(--lightning-color); }
+}
+
+/* utility to attach a subtle lightning border to any element */
+.lightning-border {
+  border: 2px solid transparent;
+  box-shadow: 0 0 6px rgba(var(--lightning-rgb),0.04);
+  animation: flicker 1s infinite;
+}
+
+/* Journal styles */
+.journal-section {
+  grid-column: 1 / -1;
+  margin-top: 36px;
+  padding: 16px 48px 48px 48px;
+  background: transparent;
+  z-index: 3;
+}
+.journal-section h2 { color: var(--color-text); font-size: 20px; margin: 0 0 12px 0; text-align: left }
+.journal-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.journal-card {
+  background: rgba(0,0,0,0.38);
+  border: 1px solid rgba(255,255,255,0.04);
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--color-text-light);
+  min-height: 100px;
+}
+.journal-card h3 { margin: 0 0 8px 0; color: var(--color-text); font-size: 14px }
+.journal-card .meta { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 8px }
+.journal-card p { margin: 0; color: var(--color-text-light); line-height: 1.4 }
+.journal-card:hover { transform: translateY(-6px); box-shadow: 0 14px 28px rgba(0,0,0,0.5) }
+
+@media (max-width:900px) {
+  .journal-section { padding: 12px 20px }
+  .journal-entries { gap: 12px }
+}
+.project-card img {
+  transition: transform 280ms ease, filter 280ms ease;
+}
+.project-card:hover img,
+.project-card:focus img {
+  transform: scale(1.03);
+  filter: brightness(1.06) contrast(1.02);
+}
+
+.skill {
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+}
+.skill:hover,
+.skill:focus {
+  transform: translateY(-4px);
+  background: rgba(255,255,255,0.10);
+  color: var(--color-text);
+}
+
+.certificate {
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.certificate:hover,
+.certificate:focus {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+.portfolio-nav a {
+  transition: color 180ms ease, transform 180ms ease;
+}
+.portfolio-nav a:hover,
+.portfolio-nav a:focus {
+  color: var(--color-text);
+  transform: translateY(-2px);
+}
+
+/* Accessibility: visible focus outline */
+.project-card:focus,
+.skill:focus,
+.certificate:focus,
+.portfolio-nav a:focus {
+  outline: 2px dashed rgba(255,255,255,0.12);
+  outline-offset: 4px;
+}
+
+/* Contact snippet inside each project card */
+.project-card .card-contact {
+  font-size: 12px;
+  color: var(--color-text-light);
+  margin-top: 6px;
+}
+.project-card .card-contact a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.project-card h3 { font-size: 14px; margin-top: 8px; }
+.project-card p { font-size: 12px; color: var(--color-text-light); margin-top: 6px; }
+.project-card .meta { font-size: 11px; color: var(--color-text-muted); margin-top:6px }
+.contact-section {
+  grid-area: contact;
+  z-index: 3;
+  color: var(--color-text-light);
+  /* hide the in-flow contact on desktop because header shows a compact link */
+  display: none;
+}
+.portfolio-footer { grid-area: footer; position: absolute; top: 0; right: 0; z-index: 3; color: var(--color-text-light); font-family: var(--font-mono); font-size: 11px; padding: 8px }
+
+@media (max-width: 900px) {
+  .content { display: block; padding: 80px 20px 40px 20px; }
+  .projects-grid { display: grid; position: relative; right: 0; top: 0; width: 100%; max-width: 100%; grid-template-columns: 1fr; margin-top:16px }
+  /* Stack About and Certificates on small screens */
+  .about-section { position: relative; left: auto; right: auto; bottom: auto; margin-bottom: 16px; margin-top: 0; top: auto; padding: 0 }
+  .certificates-section { margin-top: 8px; }
+  /* show the in-flow contact on mobile */
+  .contact-section { display: block; }
+  .portfolio-footer { position: relative; top: auto; right: auto; margin-top: 12px }
+  /* keep contact fixed on mobile as well */
+}
+
+/* Fullscreen background layers for cover images (crossfade) */
+.bg-container {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bg-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
+  transition: opacity 1s ease;
+  will-change: opacity, background-image;
+  opacity: 0;
+}
+.bg-layer.show {
+  opacity: 1;
+}
+
+/* Ensure main content sits above the backgrounds */
+.portfolio-wrapper { position: relative; z-index: 2; }
+
+/* Remove default text selection highlight and mobile tap highlight */
+::selection { background: transparent !important; color: inherit; }
+::-moz-selection { background: transparent !important; color: inherit; }
+* { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+
+/* Remove focus/active background highlights on links and interactive elements */
+a, a:link, a:visited, a:active, a:focus {
+  background: transparent !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.project-card:focus, .project-card:active {
+  outline: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+}
+
+/* Ensure modal and header don't get a colored tap highlight */
+.modal, .portfolio-header, .portfolio-nav a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Project modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: rgba(10,10,10,0.95);
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 18px;
+  border-radius: 10px;
+  max-width: 920px;
+  width: calc(100% - 48px);
+  color: var(--color-text-light);
+}
+.modal .modal-img { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 6px; }
+.modal .modal-title { font-size: 20px; margin-top: 12px; color: var(--color-text); }
+.modal .modal-desc { margin-top: 8px; line-height: 1.4; }
+.modal .modal-actions { margin-top: 12px; display:flex; gap:12px; align-items:center }
+.modal .btn { background: rgba(255,255,255,0.06); color:var(--color-text); padding:8px 12px; border-radius:6px; text-decoration:none }
+.modal .close { margin-left:auto; cursor:pointer }
+
+/* Responsive project card layout (flex-based) */
+@media (min-width: 900px) {
+  /* tablet+: two cards per row */
+  .project-card { flex: 0 0 calc(50% - 16px); }
+}
+
+@media (min-width: 1200px) {
+  /* desktop: three cards per row */
+  .project-card { flex: 0 0 calc(33.333% - 16px); }
+  .projects-grid { justify-content: space-between; }
+}
+
+@media (min-width: 1600px) {
+  .project-card { flex: 0 0 calc(33.333% - 20px); max-width: 360px; }
+}
+
+/* Certificates section styles */
+.right-column {
+  grid-area: certificates;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-self: start;
+  margin-top: 108px; /* nudged further down to better align with project cards */
+}
+
+.certificates-section {
+  max-width: 100%;
+  margin: 0;
+  padding: 12px 12px;
+  color: var(--color-text-light);
+}
+.certificates-section h2 { color: var(--color-text); margin-bottom: 12px; font-size: 18px }
+.projects-title { color: var(--color-text); margin: 6px 0 12px 0; font-size: 18px; text-align: center; }
+
+/* Ensure the Projects heading spans the full width inside the flex-based projects grid */
+.projects-grid > .projects-title {
+  flex: 0 0 100%;
+  width: 100%;
+  text-align: center;
+  margin: 0 0 18px 0;
+}
+.certificates-grid {
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+  justify-content: center;
+  flex-wrap: nowrap; /* keep certificates side-by-side on wide screens */
+}
+.certificate { width: calc(50% - 10px); max-width: 560px; background: rgba(0,0,0,0.45); padding: 10px; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+.certificate img { width: 100%; height: auto; display: block; border-radius: 4px; }
+.certificate figcaption { display: none; }
+.cert-note { display: none; }
+
+/* certificate interaction hint */
+.certificates-grid img {
+  cursor: zoom-in;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.certificates-grid img:hover,
+.certificates-grid img:focus {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 18px 36px rgba(0,0,0,0.45);
+}
+
+@media (max-width: 800px) {
+  .certificates-grid { flex-wrap: wrap; }
+  .certificate { width: 100%; }
+}
+
+/* Documentation carousel styles */
+.documentation-section { max-width: 100%; margin: 0; padding: 8px 12px; color: var(--color-text); }
+/* nudge documentation lower inside the right column for better vertical alignment */
+.right-column .documentation-section { margin-top: 48px; }
+.documentation-title { font-size: 18px; color: var(--color-text); margin-bottom: 12px; text-align: left; }
+.doc-carousel { position: relative; width: 100%; overflow: hidden; border-radius: 10px; }
+.doc-images { display: flex; transition: transform 420ms cubic-bezier(.2,.9,.3,1); }
+.doc-slide { flex: 0 0 100%; min-height: 340px; display:flex; align-items:center; justify-content:center; background: rgba(0,0,0,0.04); }
+.doc-slide img { width: 100%; height: auto; max-height: 360px; object-fit: contain; display: block; border-radius: 6px; }
+
+/* Enhanced carousel visuals */
+.doc-carousel {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));
+  border: 1px solid rgba(255,255,255,0.04);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  padding: 10px;
+}
+.documentation-title { font-size: 16px; color: var(--color-text); margin-bottom: 10px; font-weight:700 }
+.doc-btn {
+  background: rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.06);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  transition: background 160ms ease, transform 160ms ease;
+}
+.doc-btn:hover { background: rgba(0,0,0,0.8); transform: scale(1.03); }
+
+.doc-indicators { display:flex; gap:8px; justify-content:center; margin-top:10px }
+.doc-indicator { width:10px; height:10px; border-radius:50%; background: rgba(255,255,255,0.12); cursor:pointer; transition: transform 160ms ease, background 160ms ease }
+.doc-indicator.active { background: var(--color-accent); transform: scale(1.2) }
+
+/* make carousel controls sit vertically centered on sides inside padding */
+.doc-btn.prev { left: 8px; }
+.doc-btn.next { right: 8px; }
+
+@media (max-width: 900px) {
+  .doc-slide img { max-height: 240px }
+  .doc-btn { width: 36px; height: 36px }
+}
+.doc-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.5); color: #fff; border: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 6 }
+.doc-btn.prev { left: 12px }
+.doc-btn.next { right: 12px }
+
+@media (max-width: 900px) {
+  .documentation-title { text-align: center; }
+  .doc-slide { min-height: 160px; }
+  .doc-btn { width: 36px; height: 36px }
+}
+
+/* === Custom Cursor (enabled only on non-touch desktops) === */
+.use-custom-cursor * {
+  cursor: none !important;
+}
+
+
+/* Gradient cursor styling */
+.cursor {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+  background-size: 300% 300%;
+  animation: gradientMove 6s ease infinite;
+  box-shadow: 0 0 25px rgba(168, 85, 247, 0.6), inset 0 0 10px rgba(255,255,255,0.4);
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 11000;
+}
+
+.trail {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+  background-size: 300% 300%;
+  animation: gradientMove 6s ease infinite;
+  position: fixed;
+  pointer-events: none;
+  filter: blur(3px);
+  z-index: 10990;
+  will-change: transform, opacity;
+}
+
+/* Lightning cursor variant (reference) */
+.cursor.lightning {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #1e3a8a; /* dark electric blue */
+  box-shadow:
+    0 0 8px #1e3a8a,
+    0 0 16px #1e3a8a,
+    0 0 24px #1e3a8a,
+    0 0 32px #1e3a8a;
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 11000;
+}
+
+.trail.lightning {
+  width: 2px;
+  height: 14px;
+  border-radius: 1px;
+  background: #1e3a8a; /* dark neon */
+  position: fixed;
+  pointer-events: none;
+  filter: blur(2px);
+  opacity: 0.85; /* slightly dimmer than bright version */
+  box-shadow:
+    0 0 6px #1e3a8a,
+    0 0 12px #1e3a8a,
+    0 0 18px #1e3a8a,
+    0 0 24px #1e3a8a;
+  z-index: 10990;
+}
+
+/* Neon cursor variant */
+.cursor.neon {
+  width: 10px; /* smaller size */
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lightning-color); /* neon cyan */
+  box-shadow:
+    0 0 10px var(--lightning-color),
+    0 0 20px var(--lightning-color),
+    0 0 30px var(--lightning-color),
+    0 0 45px var(--lightning-color);
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 11000;
+}
+
+.trail.neon {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--lightning-color); /* neon cyan */
+  position: fixed;
+  pointer-events: none;
+  filter: blur(3px);
+  opacity: 0.95; /* very visible */
+  box-shadow:
+    0 0 10px var(--lightning-color),
+    0 0 20px var(--lightning-color),
+    0 0 30px var(--lightning-color),
+    0 0 40px var(--lightning-color),
+    0 0 50px var(--lightning-color);
+  z-index: 10990;
+}
+
+/* show native pointer for interactive elements */
+.use-custom-cursor a,
+.use-custom-cursor button,
+.use-custom-cursor input,
+.use-custom-cursor textarea,
+.use-custom-cursor select,
+.use-custom-cursor .project-card,
+.use-custom-cursor .doc-btn,
+.use-custom-cursor .certificate {
+  cursor: pointer !important;
+}
+
+@media (max-width: 900px) {
+  /* disable custom cursor on smaller screens via JS, but keep these fallbacks */
+  .cursor, .trail { display: none !important; }
+}
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
